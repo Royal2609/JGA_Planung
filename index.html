@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JGA Flo · Breslau · 29.–31. Mai 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  :root{
+    --bg:#f5f1e8;
+    --bg-paper:#fdfbf4;
+    --ink:#1a1613;
+    --ink-soft:#4a403a;
+    --ink-muted:#7a6e64;
+    --accent:#b8472a;
+    --accent-dark:#8a3520;
+    --beer:#d89b3a;
+    --stamp:#a03020;
+    --line:#2a201b;
+    --paper-line:rgba(26,22,19,.15);
+    --highlight:#ffe89a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:'Inter Tight',sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  body{
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(184,71,42,.05), transparent 50%),
+      radial-gradient(circle at 80% 90%, rgba(216,155,58,.07), transparent 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    min-height:100vh;padding:32px 20px 80px;
+  }
+  .paper{
+    max-width:960px;margin:0 auto;background:var(--bg-paper);
+    border:1px solid var(--line);
+    box-shadow: 8px 8px 0 var(--line), 0 20px 60px rgba(0,0,0,.12);
+    padding:56px 52px;position:relative;
+  }
+  .paper::before{content:"";position:absolute;inset:8px;border:1px solid var(--paper-line);pointer-events:none}
+
+  /* HEADER */
+  .header{position:relative;padding-bottom:28px;border-bottom:2px solid var(--line);margin-bottom:36px}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.25em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::after{content:"";flex:1;height:1px;background:var(--accent);opacity:.4}
+  h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(42px,7vw,82px);line-height:.92;letter-spacing:-.03em;color:var(--ink)}
+  h1 em{font-style:italic;color:var(--accent);font-weight:500}
+  .subtitle{
+    display:flex;flex-wrap:wrap;gap:20px 36px;margin-top:22px;
+    font-family:'JetBrains Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:.12em;
+    color:var(--ink-soft);
+  }
+  .subtitle span strong{color:var(--ink);font-weight:700}
+
+  /* INTRO */
+  .intro{margin-bottom:44px}
+  .intro-text{font-family:'Fraunces',serif;font-size:18px;line-height:1.6;color:var(--ink-soft)}
+  .intro-text strong{color:var(--ink)}
+  .intro-text + .intro-text{margin-top:14px}
+
+  /* KEY FACTS */
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:28px}
+  .fact{background:white;border:1px solid var(--line);padding:16px 18px;position:relative;box-shadow:3px 3px 0 var(--line)}
+  .fact-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:6px}
+  .fact-value{font-family:'Fraunces',serif;font-size:17px;font-weight:500;color:var(--ink);line-height:1.3}
+  .fact-sub{font-size:12px;color:var(--ink-muted);margin-top:4px;font-family:'JetBrains Mono',monospace}
+  .fact a{color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px}
+
+  .alert{background:var(--highlight);border-left:4px solid var(--accent);padding:16px 20px;font-size:14px;margin-top:24px}
+  .alert-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--accent-dark);margin-bottom:6px}
+
+  .arrival-list{margin-top:26px;background:white;border:1px solid var(--line);box-shadow:3px 3px 0 var(--line);overflow:hidden}
+  .arrival-head{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(184,71,42,.08)}
+  .arrival-title{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:var(--ink)}
+  .arrival-note{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted)}
+  .arrival-table{width:100%;border-collapse:collapse;font-size:13.5px}
+  .arrival-table th,
+  .arrival-table td{padding:8px 10px;border-bottom:1px dashed rgba(26,22,19,.16);text-align:left;vertical-align:top}
+  .arrival-table th{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-dark);background:rgba(245,241,232,.7)}
+  .arrival-table tr:last-child td{border-bottom:0}
+  .arrival-table td:nth-child(2),
+  .arrival-table td:nth-child(3){font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft)}
+  .arrival-table .unknown{color:var(--ink-muted)}
+
+  /* DAY SECTION */
+  .day{margin-bottom:52px}
+  .day-header{display:flex;align-items:baseline;gap:20px;margin-bottom:20px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+  .day-number{font-family:'Fraunces',serif;font-weight:900;font-size:64px;line-height:.9;color:var(--accent);font-style:italic}
+  .day-title{font-family:'Fraunces',serif;font-weight:500;font-style:italic;font-size:28px;color:var(--ink);line-height:1.1}
+  .day-date{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-muted);margin-left:auto}
+
+  /* TIMELINE */
+  .timeline{position:relative;padding-left:42px}
+  .timeline::before{content:"";position:absolute;left:14px;top:6px;bottom:6px;width:2px;background:var(--line);opacity:.25}
+  .slot{position:relative;margin-bottom:24px;page-break-inside:avoid;break-inside:avoid}
+  .slot::before{content:"";position:absolute;left:-34px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--bg-paper);border:3px solid var(--accent);box-shadow:0 0 0 3px var(--bg-paper)}
+  .slot.milestone::before{background:var(--accent)}
+  .slot-time{display:inline-block;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;background:var(--ink);color:var(--bg-paper);padding:3px 9px;letter-spacing:.06em;margin-bottom:8px}
+  .slot-name{font-family:'Fraunces',serif;font-weight:700;font-size:21px;color:var(--ink);margin-bottom:6px;line-height:1.25}
+  .slot-name a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--accent);padding-bottom:1px;transition:color .2s}
+  .slot-name a:hover{color:var(--accent)}
+  .slot-name a::after{content:" ↗";font-family:'Inter Tight',sans-serif;font-size:14px;color:var(--accent);font-weight:400;vertical-align:super}
+  .slot-body{font-size:14.5px;color:var(--ink-soft);line-height:1.55}
+  .slot-body strong{color:var(--ink)}
+  .slot-body a{color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px}
+  .slot-meta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-muted);letter-spacing:.05em;margin-top:6px;display:flex;gap:14px;flex-wrap:wrap}
+  .slot-meta .tag{background:rgba(184,71,42,.1);color:var(--accent-dark);padding:2px 8px}
+
+  .chill-box{border:2px solid var(--line);background:white;padding:22px 24px;position:relative;margin-top:10px}
+  .chill-box::before{content:"⚽ FINALE · BILLARD · BEERPONG · DARTS";position:absolute;top:-10px;left:20px;background:var(--bg-paper);padding:0 10px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;font-weight:700;color:var(--accent)}
+  .chill-box p{font-size:14px;color:var(--ink-soft);margin-bottom:8px}
+  .chill-box ul{margin:8px 0 0 20px;font-size:13.5px;color:var(--ink-soft)}
+  .chill-box li{margin-bottom:4px}
+  .chill-box .ask{background:var(--highlight);display:inline-block;padding:2px 8px;font-weight:700}
+
+  /* MAP */
+  .map-section{margin-top:48px;margin-bottom:48px}
+  .map-wrap{border:1px solid var(--line);background:white;padding:0;overflow:hidden;box-shadow:4px 4px 0 var(--line)}
+  #map{width:100%;height:520px;z-index:0;background:#e8e2d4}
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin-top:16px;font-size:12.5px;font-family:'JetBrains Mono',monospace}
+  .legend-item{display:flex;gap:10px;align-items:flex-start}
+  .legend-dot{display:inline-block;min-width:24px;height:24px;border-radius:50%;background:var(--accent);color:white;font-size:11px;font-weight:700;text-align:center;line-height:24px;flex-shrink:0}
+  .legend-dot.home{background:var(--ink)}
+  .legend-dot.station{background:#555;font-size:13px}
+
+  /* COSTS */
+  .costs{margin-top:44px;background:var(--ink);color:var(--bg-paper);padding:36px 40px;position:relative}
+  .costs h2{font-family:'Fraunces',serif;font-style:italic;font-weight:500;font-size:30px;margin-bottom:8px;color:var(--beer)}
+  .costs-sub{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,241,232,.6);margin-bottom:24px}
+
+  .cost-category{margin-bottom:22px}
+  .cost-category-title{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--beer);margin-bottom:10px;font-weight:700;border-bottom:1px solid rgba(216,155,58,.3);padding-bottom:6px}
+  .cost-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:7px 0;font-size:14px;border-bottom:1px dashed rgba(245,241,232,.12)}
+  .cost-row .label{color:rgba(245,241,232,.88)}
+  .cost-row .hint{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(245,241,232,.5);margin-left:8px}
+  .cost-row .val{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--bg-paper);white-space:nowrap}
+
+  .cost-total-box{margin-top:28px;padding:22px 24px;background:rgba(216,155,58,.1);border:2px solid var(--beer);display:flex;justify-content:space-between;align-items:baseline}
+  .cost-total-box .lbl{font-family:'Fraunces',serif;font-style:italic;font-size:22px;color:var(--beer)}
+  .cost-total-box .amt{font-family:'Fraunces',serif;font-weight:900;font-size:42px;color:var(--bg-paper);line-height:1}
+  .cost-footnote{font-size:12px;color:rgba(245,241,232,.65);margin-top:14px;font-style:italic;line-height:1.5}
+  .cost-footnote strong{color:var(--beer);font-style:normal}
+
+  /* FOOTER */
+  .footer{margin-top:48px;padding-top:20px;border-top:2px solid var(--line);display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-muted)}
+
+  /* RESPONSIVE */
+  @media (max-width:720px){
+    .paper{padding:36px 22px}
+    .timeline{padding-left:30px}
+    .slot::before{left:-24px;width:14px;height:14px;border-width:2px}
+    .timeline::before{left:8px}
+    .costs{padding:28px 22px}
+    .cost-total-box{flex-direction:column;gap:10px;align-items:flex-start}
+    .cost-total-box .amt{font-size:34px}
+    h1{font-size:clamp(36px,10vw,58px)}
+    .arrival-head{flex-direction:column;gap:4px;align-items:flex-start}
+    .arrival-table{font-size:12.5px}
+    .arrival-table th,
+    .arrival-table td{padding:7px 6px}
+  }
+</style>
+</head>
+<body>
+<div class="paper">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="eyebrow">Wrocław · Breslau · Polska</div>
+    <h1>JGA <em>Flo</em><br>Breslau</h1>
+    <div class="subtitle">
+      <span><strong>29.–31. Mai 2026</strong></span>
+      <span>13 Männer · 3 Tage</span>
+      <span>Anfahrt nach Gruppen</span>
+    </div>
+  </header>
+
+  <!-- INTRO -->
+  <section class="intro">
+    <p class="intro-text">
+      Jungs — hier ist der <strong>finale Stand</strong> für Flos JGA in Breslau: drei Tage mit Steakhouse, Barhopping, Gokart-Rennen, Brauerei-Führung, Champions-League-Finale und einem großen Abend in der Unterkunft mit Grillen by Martin, Billard, Beerpong &amp; Co.
+    </p>
+    <p class="intro-text">
+      Das Wochenende fällt übrigens mit <strong>Juwenalia</strong> zusammen, dem großen Studentenfestival der Stadt — die Stimmung wird also ohnehin krass. Die wichtigsten Stationen und Aktivitäten sind reserviert.
+    </p>
+
+    <div class="facts">
+      <div class="fact">
+        <div class="fact-label">🧭 Anfahrt</div>
+        <div class="fact-value">Zug · Martin · Yannick · Flixbus</div>
+        <div class="fact-sub">Details in der Anfahrtsliste unten.</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">🥃 Erste Station</div>
+        <div class="fact-value">Fr 29.05. · 19:00 Uhr</div>
+        <div class="fact-sub">Whiskey in the Jar · Rynek 23-24</div>
+        <div class="fact-sub"><a href="http://www.whiskeyinthejar.pl/" target="_blank" rel="noopener">Restaurant öffnen ↗</a></div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">🏠 Unterkunft</div>
+        <div class="fact-value">Airbnb · Brochów</div>
+        <div class="fact-sub">Flo erfährt erst nachts, wo wir pennen.</div>
+        <div class="fact-sub"><a href="https://www.airbnb.de/rooms/1608601564567981993" target="_blank" rel="noopener">Airbnb-Listing öffnen ↗</a></div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">🎩 Start in Dresden</div>
+        <div class="fact-value">Martin + Robin holen Flo ab</div>
+        <div class="fact-sub">Die Gruppe wächst nach und nach: unterwegs oder spätestens in Breslau.</div>
+      </div>
+    </div>
+
+    <div class="arrival-list">
+      <div class="arrival-head">
+        <div class="arrival-title">Anfahrt &amp; Gepäck</div>
+        <div class="arrival-note">Stand laut Tabelle</div>
+      </div>
+      <table class="arrival-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Anreise</th>
+            <th>Gepäck</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Florian</td><td>Zug</td><td>Martin</td></tr>
+          <tr><td>Robin</td><td>Zug</td><td>Martin</td></tr>
+          <tr><td>Alexander</td><td>Martin</td><td>Martin</td></tr>
+          <tr><td>Martin</td><td>Martin</td><td>Martin</td></tr>
+          <tr><td>Benny Speck</td><td>Flixbus 21:00</td><td>Martin</td></tr>
+          <tr><td>Felix</td><td>Flixbus 21:00</td><td>Martin</td></tr>
+          <tr><td>Yannick</td><td>Yannick</td><td>Yannick</td></tr>
+          <tr><td>Marco</td><td>Yannick</td><td>Yannick</td></tr>
+          <tr><td>Max</td><td>Yannick</td><td>Yannick</td></tr>
+          <tr><td>Konstantin</td><td>Flixbus 20:00</td><td class="unknown">?</td></tr>
+          <tr><td>Eric</td><td>Zug</td><td class="unknown">?</td></tr>
+          <tr><td>Sascha</td><td>Zug Berlin</td><td>Martin</td></tr>
+          <tr><td>Benny Hill</td><td>Zug Berlin</td><td>Martin</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+
+  </section>
+
+  <!-- === TAG 1 === -->
+  <section class="day">
+    <div class="day-header">
+      <div class="day-number">01</div>
+      <div class="day-title">Freitag<br>Anreise &amp; Einstieg</div>
+      <div class="day-date">29.05.2026</div>
+    </div>
+
+    <div class="timeline">
+
+      <div class="slot milestone">
+        <span class="slot-time">vorher</span>
+        <div class="slot-name">Flo abholen in Dresden 🎉</div>
+        <div class="slot-body">
+          <strong>Martin und Robin</strong> holen Flo ab. Die Anfahrt nach Breslau läuft nach der Liste oben; wer später dazustößt, kommt spätestens zur ersten Station dazu.
+          <div class="slot-meta">
+            <span class="tag">Anfahrt nach Gruppen</span>
+            <span>Breslau · erste Station um 19:00 Uhr</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slot milestone">
+        <span class="slot-time">19:00</span>
+        <div class="slot-name">🥩 Abendessen · <a href="http://www.whiskeyinthejar.pl/" target="_blank" rel="noopener">Whiskey in the Jar</a></div>
+        <div class="slot-body">
+          Erste feste Station in Breslau. <strong>Lavastein-Steaks, Ribs, Burger</strong>, große Portionen und ein würdiger Auftakt fürs Wochenende — da gibt&apos;s für Flo ordentlich was auf den Teller.
+          <div class="slot-meta">
+            <span>Rynek 23-24</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slot">
+        <span class="slot-time">nach dem Essen</span>
+        <div class="slot-name">Konstantin, Benny Speck und Felix stoßen dazu</div>
+        <div class="slot-body">
+          Nach dem Essen wird die Runde größer: <strong>Konstantin, Benny Speck und Felix</strong> kommen dazu. Ab dann geht&apos;s gemeinsam weiter in die Breslauer Nacht.
+        </div>
+      </div>
+
+      <div class="slot">
+        <span class="slot-time">danach</span>
+        <div class="slot-name">🍻 Barhopping in Breslau</div>
+        <div class="slot-body">
+          Max kennt sich aus ;-). Wir ziehen entspannt los, schauen was Stimmung und Gruppe hergeben, und nehmen die Bars mit, die an dem Abend am besten passen.
+          <div class="slot-meta">
+            <span class="tag">je nach Durst 😉</span>
+            <span>Rynek · Ruska · spontan</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slot">
+        <span class="slot-time">nachts</span>
+        <div class="slot-name">🚕 Rückfahrt zur Unterkunft</div>
+        <div class="slot-body">
+          Irgendwann geht es mit Bolt/Uber zur Unterkunft. Für Flo bleibt bis dahin geheim, wo wir pennen.
+          <div class="slot-meta"><span class="tag">Bolt / Uber</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- === TAG 2 === -->
+  <section class="day">
+    <div class="day-header">
+      <div class="day-number">02</div>
+      <div class="day-title">Samstag<br>Gokart · Bier · Finale</div>
+      <div class="day-date">30.05.2026</div>
+    </div>
+
+    <div class="timeline">
+
+      <div class="slot">
+        <span class="slot-time">09:30</span>
+        <div class="slot-name">🍳 Frühstück in der Unterkunft</div>
+        <div class="slot-body">
+          Gemütlich starten — <strong>Rührei, Brötchen, Nutella, Wurst, Käse</strong>. Einkäufe und Equipment organisieren wir vorher gesammelt.
+        </div>
+      </div>
+
+      <div class="slot">
+        <span class="slot-time">12:30</span>
+        <div class="slot-name">🚕 Uber zur Kartbahn</div>
+        <div class="slot-body">
+          Die Uber sind reserviert. Fahrt zur Kartbahn dauert ca. <strong>12 Minuten</strong>.
+          <div class="slot-meta">
+            <span class="tag">reserviert</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slot milestone">
+        <span class="slot-time">vor 13:30</span>
+        <div class="slot-name">📝 Kart-Registrierung vorher erledigen</div>
+        <div class="slot-body">
+          Bitte vorher alle online registrieren, damit die Anmeldung vor Ort schnell geht:
+          <a href="https://www.gokartywroclaw.pl/rejestracja/" target="_blank" rel="noopener">gokartywroclaw.pl/rejestracja</a>
+        </div>
+      </div>
+
+      <div class="slot milestone">
+        <span class="slot-time">13:30–ca. 15:00</span>
+        <div class="slot-name">🏁 Event 1 · Gokart · <a href="https://gokartywroclaw.pl/" target="_blank" rel="noopener">Pitlane Wroclavia</a></div>
+        <div class="slot-body">
+          <strong>Format für 13 Fahrer:</strong><br>
+          ▸ 2× Qualifying (6/7 Personen)<br>
+          ▸ Die 7 schnellsten fahren das <strong>A-Finale</strong><br>
+          ▸ Die 6 langsameren fahren das <strong>B-Finale</strong><br>
+          ▸ Abschluss mit <strong>Siegerehrung</strong> 🏆 + Foto für die Ewigkeit
+          <div class="slot-meta">
+            <span class="tag">reserviert</span>
+            <span>Sucha 1, Poziom -2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slot">
+        <span class="slot-time">15:25</span>
+        <div class="slot-name">🚕 Uber zur Brauerei</div>
+        <div class="slot-body">
+          Die Uber zur Brauerei sind reserviert. Fahrt dauert ca. <strong>16 Minuten</strong>.
+          <div class="slot-meta">
+            <span class="tag">reserviert</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slot milestone">
+        <span class="slot-time">16:00–ca. 17:00</span>
+        <div class="slot-name">🍺 Event 2 · Biertasting / Brauereiführung · <a href="https://browarstumostow.pl/" target="_blank" rel="noopener">Browar Stu Mostów</a></div>
+        <div class="slot-body">
+          Eine der bekanntesten Craft-Brauereien Polens. <strong>Brauereiführung + Tasting</strong> sind reserviert.
+          <div class="slot-meta">
+            <span class="tag">reserviert</span>
+            <span>Jana Długosza 2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slot">
+        <span class="slot-time">17:20</span>
+        <div class="slot-name">🚕 Zurück zur Unterkunft</div>
+        <div class="slot-body">
+          Die Uber zurück zur Unterkunft sind reserviert. Fahrt dauert ca. <strong>22 Minuten</strong>.
+          <div class="slot-meta">
+            <span class="tag">reserviert</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slot milestone">
+        <span class="slot-time">18:00</span>
+        <div class="slot-name">⚽ Champions-League-Finale in der Unterkunft</div>
+        <div class="slot-body">
+          <strong>PSG vs. Arsenal</strong> in der Unterkunft. Getränke kaltstellen, Snacks auf den Tisch und Flo bekommt seinen Platz in der ersten Reihe. Falls es Verlängerung oder Elfmeterschießen gibt, bleibt der Abend komplett entspannt bei uns.
+          <div class="slot-meta">
+            <span class="tag">Anstoß 18:00 Uhr</span>
+            <span>TV/Stream vorab klären</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slot milestone">
+        <span class="slot-time">danach</span>
+        <div class="slot-name">🎱 Geiler Abend in der Unterkunft</div>
+        <div class="chill-box">
+          <p>Nach Abpfiff bleibt der Abend bei uns in Brochów:</p>
+          <ul>
+            <li><strong>Champions-League-Nachbesprechung</strong> — inklusive Fachsimpelei und schlechten Takes</li>
+            <li><strong>Abendessen:</strong> Grillen by Martin</li>
+            <li><strong>Billard</strong> — Turnier-Modus, K.O.-System?</li>
+            <li><strong>Beerpong</strong> 🍻 — Equipment wird von Marco gestellt</li>
+            <li><strong>Darts</strong> 🎯 — 501, Cricket, was ihr wollt</li>
+            <li>Snacks + Bier + Wodka vom Einkauf</li>
+            <li>JGA-Aufgaben für Flo 🎩</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- === TAG 3 === -->
+  <section class="day">
+    <div class="day-header">
+      <div class="day-number">03</div>
+      <div class="day-title">Sonntag<br>Ausklang &amp; Heimreise</div>
+      <div class="day-date">31.05.2026</div>
+    </div>
+
+    <div class="timeline">
+
+      <div class="slot">
+        <span class="slot-time">bis 10:00</span>
+        <div class="slot-name">🧳 Unterkunft verlassen</div>
+        <div class="slot-body">
+          Sachen packen, Küche aufräumen, Müll raus, Schlüssel an den richtigen Ort. Die Unterkunft müssen wir bis <strong>10:00 Uhr</strong> verlassen.
+        </div>
+      </div>
+
+      <div class="slot">
+        <span class="slot-time">danach</span>
+        <div class="slot-name">🥐 Brunch in der Stadt <em>(optional)</em></div>
+        <div class="slot-body">
+          Für alle, die wollen: nochmal entspannt in der Stadt brunchen, Kaffee holen und den Sonntag langsam anlaufen lassen.
+        </div>
+      </div>
+
+      <div class="slot">
+        <span class="slot-time">anschließend</span>
+        <div class="slot-name">Heimreise</div>
+        <div class="slot-body">
+          Danach Heimreise nach eigenem Plan. Flo heil, müde und glücklich wieder abliefern. 🎩
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- === KARTE === -->
+  <section class="map-section">
+    <div class="day-header">
+      <div class="day-number">◎</div>
+      <div class="day-title">Karte<br>Alle Stationen</div>
+      <div class="day-date">Interaktiv</div>
+    </div>
+    <div class="map-wrap">
+      <div id="map"></div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-dot home">⌂</span><div><strong>Unterkunft</strong><br>Terenowa 22 (Brochów)</div></div>
+      <div class="legend-item"><span class="legend-dot">1</span><div><strong>Whiskey in the Jar</strong><br>Fr 19:00 · Steakhouse</div></div>
+      <div class="legend-item"><span class="legend-dot">2</span><div><strong>Barhopping</strong><br>Fr danach · Innenstadt</div></div>
+      <div class="legend-item"><span class="legend-dot">3</span><div><strong>Pitlane Gokarty</strong><br>Sa 13:30 · Gokart</div></div>
+      <div class="legend-item"><span class="legend-dot">4</span><div><strong>Browar Stu Mostów</strong><br>Sa 16:00 · Brauerei</div></div>
+    </div>
+  </section>
+
+
+  <footer class="footer">
+    <span>JGA Flo · Breslau · Finaler Stand Mai 2026</span>
+    <span>13 Männer · 3 Tage</span>
+  </footer>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  function initMap(){
+    if (typeof L === 'undefined') {
+      console.error('Leaflet nicht geladen');
+      document.getElementById('map').innerHTML =
+        '<div style="padding:40px;text-align:center;font-family:sans-serif;color:#666">Karte konnte nicht geladen werden (evtl. kein Internet?).</div>';
+      return;
+    }
+
+    const home = [51.0735, 17.0395];
+    const stops = [
+      {n:1, name:"Whiskey in the Jar",   when:"Fr 19:00 · Steakhouse",   coord:[51.109210, 17.032128]},
+      {n:2, name:"Barhopping Innenstadt",when:"Fr danach · mit Max", coord:[51.110054, 17.027324]},
+      {n:3, name:"Pitlane Gokarty",      when:"Sa 13:30 · Gokart",       coord:[51.096448, 17.034837]},
+      {n:4, name:"Browar Stu Mostów",    when:"Sa 16:00 · Brauerei",     coord:[51.131777, 17.059272]},
+    ];
+
+    const map = L.map('map', {scrollWheelZoom:false}).setView([51.095, 17.035], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    function makeIcon(label, kind){
+      const bg = kind==='home' ? '#1a1613' : kind==='station' ? '#555' : '#b8472a';
+      const size = kind==='home' ? 16 : kind==='station' ? 15 : 14;
+      return L.divIcon({
+        className:'jga-icon',
+        html:'<div style="width:34px;height:34px;border-radius:50%;background:'+bg+
+             ';color:#fdfbf4;border:3px solid #fdfbf4;box-shadow:0 2px 8px rgba(0,0,0,.35);'+
+             'display:flex;align-items:center;justify-content:center;'+
+             'font-family:\'JetBrains Mono\',monospace;font-weight:700;font-size:'+size+'px;">'+
+             label+'</div>',
+        iconSize:[34,34], iconAnchor:[17,17], popupAnchor:[0,-17]
+      });
+    }
+
+    L.marker(home, {icon: makeIcon('⌂','home')}).addTo(map)
+      .bindPopup('<strong>⌂ Unterkunft</strong><br>Terenowa 22 (Brochów)<br><em>Airbnb · 2 Nächte · CL-Finale Samstagabend</em>');
+    const bounds = [home];
+    stops.forEach(function(s){
+      L.marker(s.coord, {icon: makeIcon(String(s.n))}).addTo(map)
+        .bindPopup('<strong>'+s.n+'. '+s.name+'</strong><br>'+s.when);
+      bounds.push(s.coord);
+    });
+    map.fitBounds(bounds, {padding:[30,30]});
+
+    // Fix für Leaflet wenn Container erst später sichtbar wird
+    setTimeout(function(){ map.invalidateSize(); }, 300);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMap);
+  } else {
+    initMap();
+  }
+})();
+</script>
+</body>
+</html>
